@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { ABOVE_FOLD, BRAND_NAME, BRAND_SHORT, MVR_ENABLED, TAGLINE, emailTransport, exclusionScreeningEnabled, paymentLinks, paymentMode, stripeMode } from "@/config";
+import { ABOVE_FOLD, BRAND_NAME, BRAND_SHORT, MVR_ENABLED, TAGLINE, emailTransport, exclusionScreeningEnabled, DEFAULT_TIP_LINK, paymentLinks, paymentMode, stripeMode } from "@/config";
 import { en, es } from "@/content/copy";
 import { GUIDES } from "@/content/catalog";
 import { runBacktest } from "@/lib/backtest";
@@ -109,6 +109,11 @@ describe("questions, sms, payments, copy", () => {
     expect(paymentMode({})).toBe("links");
     expect(paymentMode({ PAYMENT_MODE: "stripe" })).toBe("stripe");
     expect(paymentLinks({ TIP_LINK: "https://paypal.me/example", EMPLOYER_PAYMENT_LINK: "https://cash.app/example" }).starter).toContain("cash.app");
+    expect(paymentLinks({}).tip).toBe(DEFAULT_TIP_LINK);
+    expect(paymentLinks({ TIP_LINK: "" }).tip).toBe(DEFAULT_TIP_LINK);
+    expect(paymentLinks({ TIP_LINK: "https://paypal.me/example" }).tip).toBe("https://paypal.me/example");
+    expect(paymentLinks({}).starter).toBe("");
+    expect(paymentLinks({}).office).toBe("");
     expect(stripeMode("sk_test_x")).toBe("test");
     expect(stripeMode("sk_live_x")).toBe("live");
     const body = subscriptionCheckoutParams({ planId: "team", seats: 4, orgId: "org_1", email: "a@example.com", appUrl: "https://example.com" });

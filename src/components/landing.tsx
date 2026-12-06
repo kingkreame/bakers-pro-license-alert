@@ -1,4 +1,4 @@
-import { EMPLOYER_PLANS, formatUsd, showTermPlansOnPricing, TERM_OPTIONS } from "@/config";
+import { EMPLOYER_PLANS, formatUsd, paymentLinks, showTermPlansOnPricing, TERM_OPTIONS } from "@/config";
 import { termQuote } from "@/lib/care";
 import { LICENSE_TYPES } from "@/content/catalog";
 import type { LandingCopy } from "@/content/copy";
@@ -81,6 +81,9 @@ export function Landing({ copy }: { copy: LandingCopy }) {
           <article className="card">
             <h3>{copy.workerPrice}</h3>
             <p>{copy.workerBody}</p>
+            {paymentLinks().tip ? (
+              <p><a className="btn" href={paymentLinks().tip}>Pay what you can</a></p>
+            ) : null}
           </article>
           <article className="card">
             <h3>{copy.employerPrice}</h3>

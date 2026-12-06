@@ -125,10 +125,13 @@ export type PaymentLinks = {
   office: string;
 };
 
+/** Default tip / pay-what-you-can link when env TIP_LINK is empty. */
+export const DEFAULT_TIP_LINK = "https://cash.app/$FlRodRickCoolashell";
+
 export function paymentLinks(env: NodeJS.ProcessEnv = process.env): PaymentLinks {
   const shared = env.EMPLOYER_PAYMENT_LINK?.trim() || "";
   return {
-    tip: env.TIP_LINK?.trim() || "",
+    tip: env.TIP_LINK?.trim() || DEFAULT_TIP_LINK,
     starter: env.PLAN_STARTER_LINK?.trim() || shared,
     team: env.PLAN_TEAM_LINK?.trim() || shared,
     office: env.PLAN_OFFICE_LINK?.trim() || shared,
