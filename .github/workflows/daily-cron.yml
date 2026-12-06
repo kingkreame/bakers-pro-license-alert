@@ -1,0 +1,26 @@
+name: Daily license job
+
+on:
+  schedule:
+    # ~7:00 AM America/New_York. 12:00 UTC is 7:00 AM EST (winter).
+    # During EDT this runs at 8:00 AM ET.
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call /api/cron/daily
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          APP_URL: ${{ secrets.APP_URL }}
+        run: |
+          if [ -z "${CRON_SECRET}" ] || [ -z "${APP_URL}" ]; then
+            echo "CRON_SECRET or APP_URL is not set yet. Skipping."
+            exit 0
+          fi
+          base="${APP_URL%/}"
+          curl -fsS --retry 3 --retry-delay 5 \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${base}/api/cron/daily"

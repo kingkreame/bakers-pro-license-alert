@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+data
+.env
+.env.*
+!.env.example
+ADMIN_LOGIN.txt
+test-results
+playwright-report
+blob-report
+lighthouse-a11y*
+*.log
+tsconfig.tsbuildinfo
+.vercel
+.netlify
+.DS_Store

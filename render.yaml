@@ -1,0 +1,58 @@
+# Baker's Pro License Alert — Render Blueprint (free plan)
+# Spec: https://render.com/docs/blueprint-spec
+#
+# Schema is created automatically on first database use (scripts/migrate.ts
+# only opens the DB). Do not run the demo seed in production.
+# After the first deploy, set APP_URL to https://<service>.onrender.com
+# and add the same value plus CRON_SECRET as GitHub Actions repo secrets
+# so .github/workflows/daily-cron.yml can call /api/cron/daily.
+
+services:
+  - type: web
+    name: bakers-pro-license-alert
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: PAYMENT_MODE
+        value: links
+      - key: SMS_ENABLED
+        value: "false"
+      - key: EXCLUSION_SCREENING
+        value: "false"
+      - key: EMAIL_DAILY_CAP
+        value: "100"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bakers-pro-license-alert-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+      - key: APP_URL
+        sync: false
+      - key: TIP_LINK
+        sync: false
+      - key: EMPLOYER_PAYMENT_LINK
+        sync: false
+      - key: PLAN_STARTER_LINK
+        sync: false
+      - key: PLAN_TEAM_LINK
+        sync: false
+      - key: PLAN_OFFICE_LINK
+        sync: false
+      - key: POSTAL_ADDRESS
+        sync: false
+
+databases:
+  - name: bakers-pro-license-alert-db
+    plan: free
+    region: oregon
+    # Private network only. The web service uses fromDatabase connectionString.
+    ipAllowList: []
