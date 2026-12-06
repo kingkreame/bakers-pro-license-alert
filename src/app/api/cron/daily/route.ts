@@ -1,4 +1,4 @@
-import { cronAuthorized } from "@/lib/session";
+import { cronAuthorized } from "@/lib/cron-auth";
 import { getDb } from "@/db";
 import { runDailyJob } from "@/server/job";
 

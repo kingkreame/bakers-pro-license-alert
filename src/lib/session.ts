@@ -6,9 +6,3 @@ export function sessionKey(env: NodeJS.ProcessEnv = process.env): Uint8Array | n
   if (env.NODE_ENV === "production") return null;
   return new TextEncoder().encode("dev-only-secret-change-me-please-32b");
 }
-
-export function cronAuthorized(env: NodeJS.ProcessEnv, authorization: string | null): boolean {
-  const secret = env.CRON_SECRET?.trim();
-  if (!secret) return env.NODE_ENV !== "production";
-  return authorization === `Bearer ${secret}`;
-}

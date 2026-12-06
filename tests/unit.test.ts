@@ -202,3 +202,39 @@ describe("uploads", () => {
     expect(inspectUpload(new Uint8Array([1, 2, 3, 4])).ok).toBe(false);
   });
 });
+
+import { bearerToken, secretEquals, sha256Hex, sha256HexEquals } from "@/lib/crypto";
+import { cronAuthorized } from "@/lib/cron-auth";
+
+describe("crypto helpers", () => {
+  it("hashes and compares SHA-256 in constant time", () => {
+    expect(sha256Hex("abc")).toBe("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+    expect(sha256HexEquals("abc", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")).toBe(true);
+    expect(sha256HexEquals("abd", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")).toBe(false);
+    expect(sha256HexEquals("abc", "zz")).toBe(false);
+  });
+
+  it("compares secrets and parses Bearer tokens", () => {
+    expect(secretEquals("same", "same")).toBe(true);
+    expect(secretEquals("same", "diff")).toBe(false);
+    expect(secretEquals("short", "longer")).toBe(false);
+    expect(bearerToken("Bearer secret-value")).toBe("secret-value");
+    expect(bearerToken("bearer secret-value")).toBeNull();
+    expect(bearerToken("Bearer ")).toBeNull();
+    expect(bearerToken(null)).toBeNull();
+  });
+});
+
+describe("cronAuthorized", () => {
+  it("accepts the env CRON_SECRET Bearer token", () => {
+    const env = { ...process.env, CRON_SECRET: "env-cron-secret", NODE_ENV: "production" };
+    expect(cronAuthorized(env, "Bearer env-cron-secret")).toBe(true);
+    expect(cronAuthorized(env, "Bearer wrong-secret")).toBe(false);
+    expect(cronAuthorized(env, null)).toBe(false);
+  });
+
+  it("denies missing env secret in production when the hash also does not match", () => {
+    const env = { ...process.env, CRON_SECRET: "", NODE_ENV: "production" };
+    expect(cronAuthorized(env, "Bearer not-the-hash-secret")).toBe(false);
+  });
+});

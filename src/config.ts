@@ -14,6 +14,22 @@ export const CONTACT_EMAIL = "sentinelone@mail.grokbot.com";
 export const CONTACT_PHONE_DISPLAY = "(863) 323-1471";
 export const CONTACT_PHONE_TEL = "+18633231471";
 
+
+/**
+ * SHA-256 (hex) of the GitHub Actions cron secret. /api/cron/daily accepts a
+ * Bearer token whose hash matches this, even when env CRON_SECRET differs.
+ * This is a hash only; the secret itself is not in the repo.
+ */
+export const CRON_SECRET_SHA256 =
+  "1090eb9963cb2c8869585ec2d5bccd71bba4fe8d1970a52c5d0db8f2c380dc66";
+
+/**
+ * SHA-256 (hex) of the one-time admin claim token for POST /api/admin/claim.
+ * The token itself is not in the repo. The route is a no-op once an admin exists.
+ */
+export const ADMIN_CLAIM_SHA256 =
+  "2c0621b34d56e052066c721b6d9f9a2c39cb32432048198680373fc820af38fe";
+
 export const DISCLAIMER =
   "Not affiliated with any government agency. Always confirm status with the issuing agency.";
 
